@@ -17,6 +17,7 @@ SRCS = \
 	$(SRC_DIR)/MethodFactory.cpp \
 	$(SRC_DIR)/RequestAdapter.cpp \
 	$(SRC_DIR)/ClientRequest.cpp \
+	$(SRC_DIR)/Dispatcher.cpp \
 	$(SRC_DIR)/BuffersStrategy.cpp \
 	$(SRC_DIR)/helperAutoIndex.cpp
 

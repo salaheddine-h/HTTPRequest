@@ -13,7 +13,7 @@ class MethodFactory
 {
     public:
         // Server_block* Getserverblock();
-        static AMethod* createMethod(const HttpRequest& request);
+        static AMethod* createMethod(const std::string& method);
 };
 
 #endif
