@@ -27,7 +27,7 @@ Response AMethod::buildErrorResponse(int statusCode, const std::string& message)
     std::string body = html.str();
 
     response.setBody(body);
-    response.addHeader("Content-Type", "text/html");
+    response.addHeader("content-type", "text/html");
 
     std::ostringstream oss;
     oss << body.size();
@@ -47,6 +47,9 @@ std::string AMethod::resolveTarget(const HttpRequest& request,const Server_block
 
     return root + request.path;
 }
+
+//POST /salah.mp4
+//Path =  /home/moel-aid/Desktop/Webserv/multiplexing/salah
 
 PathType AMethod::getPathType(const std::string& path) const
 {

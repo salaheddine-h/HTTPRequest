@@ -7,45 +7,46 @@
 
 #include <iostream>
 
-void    runTest(const HttpRequest& request)
-{
-    Server_block server;
-    server.root = "./www";
+// void    runTest(const HttpRequest& request)
+// {
+//     Server_block server;
+//     server.root = "./www";
 
-    Response response = Dispatcher::dispatch(request, server, NULL);
+//     Response response = Dispatcher::dispatch(request, server, NULL);
 
-    std::cout << "Status : "
-              << response.getStatusCode()
-              << " "
-              << response.getReasonPhrase()
-              << std::endl;
+//     std::cout << "Status : "
+//               << response.getStatusCode()
+//               << " "
+//               << response.getReasonPhrase()
+//               << std::endl;
 
-    const std::map<std::string, std::string>& headers = response.getHeaders();
+//     const std::map<std::string, std::string>& headers = response.getHeaders();
 
-    for (std::map<std::string, std::string>::const_iterator it = headers.begin();
-         it != headers.end();
-         ++it)
-    {
-        std::cout << it->first << ": " << it->second << std::endl;
-    }
+//     for (std::map<std::string, std::string>::const_iterator it = headers.begin();
+//          it != headers.end();
+//          ++it)
+//     {
+//         std::cout << it->first << ": " << it->second << std::endl;
+//     }
 
-    std::cout << "Body size : "
-              << response.getBody().size()
-              << std::endl;
-}
+//     std::cout << "Body size : "
+//               << response.getBody().size()
+//               << std::endl;
+// }
 
 int main()
 {
     Server_block server;
 
-    server.root = "./www";
+    server.root = "./www/uploads";
 
     HttpRequest request;
 
-    request.method = "GET";
+    request.method = "POST";
     request.path = "/index.html";
     request.version = "HTTP/1.1";
     request.headers["Host"] = "localhost";
+    request.body = "Hello Salah! >> Zanana";
 
     Response response = Dispatcher::dispatch(request, server, NULL);
 

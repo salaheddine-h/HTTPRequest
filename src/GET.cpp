@@ -142,7 +142,7 @@ Response GET::buildFileResponse(const std::string& body, const std::string& cont
     response.setStatusCode(200);
     response.setReasonPhrase("OK");
     response.setBody(body);               // Hadi automatically katdir Content-Length
-    response.addHeader("Content-Type", contentType);
+    response.addHeader("content-type", contentType);
 
     return response;
 }

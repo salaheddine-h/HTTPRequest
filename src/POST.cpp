@@ -34,7 +34,7 @@ Response POST::buildCreatedResponse(int statusCode, const std::string& reasonPhr
 
     response.setBody("");
     response.addHeader("Content-Length", "0");
-    response.addHeader("Content-Type", "text/plain");
+    response.addHeader("content-type", "text/plain");
 
     return response;
 }
@@ -63,9 +63,6 @@ bool POST::validateParentDirectory(const std::string& target) const
 
 Response POST::handleRegularRequest(const HttpRequest& request,const std::string& target)
 {
-    std::cout<<"============================================="<<std::endl;
-    std::cout<<"target = "<<target<<std::endl;
-    std::cout<<"=============================================="<<std::endl;
     if (!validateParentDirectory(target))
         return buildErrorResponse(404, "Not Found");
     if (!canWrite(target))
@@ -74,7 +71,7 @@ Response POST::handleRegularRequest(const HttpRequest& request,const std::string
     if (!saveBody(target, request.body))
         return buildErrorResponse(500, "Internal Server Error");
 
-    return buildCreatedResponse(201, "Created");
+    return buildCreatedResponse(200, "Ok");
 }
 
 Response POST::handleMultipartRequest(const HttpRequest& request,const std::string& target)
@@ -90,10 +87,10 @@ Response POST::handleMultipartRequest(const HttpRequest& request,const std::stri
 
 bool POST::isMultipartRequest(const HttpRequest& request) const
 {
-    if (request.headers.find("Content-Type") == request.headers.end())
+    if (request.headers.find("content-type") == request.headers.end())
         return false;
 
-    std::string contentType = request.headers.at("Content-Type");
+    std::string contentType = request.headers.at("content-type");
 
     return contentType.find("multipart/") != std::string::npos;
 }
@@ -113,5 +110,6 @@ Response POST::execute(const HttpRequest& request,const Server_block& server,con
     if (isMultipartRequest(request))
         return handleMultipartRequest(request, target);
 
+    // std::cout<<"Target : "<< target<<std::endl;
     return handleRegularRequest(request, target);
 }

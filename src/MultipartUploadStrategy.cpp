@@ -2,10 +2,10 @@
 
 bool MultipartUploadStrategy::isMultipartUpload(const HttpRequest& request) const
 {
-    if (request.headers.find("Content-Type") == request.headers.end())
+    if (request.headers.find("content-type") == request.headers.end())
         return false;
 
-    std::string contentType = request.headers.at("Content-Type");
+    std::string contentType = request.headers.at("content-type");
 
     return contentType.find("multipart/form-data") != std::string::npos;
 }
@@ -29,7 +29,7 @@ Response MultipartUploadStrategy::buildErrorResponse(int statusCode, const std::
 
     response.setStatusCode(statusCode);
     response.setReasonPhrase(reasonPhrase);
-    response.addHeader("Content-Type", "text/plain");
+    response.addHeader("content-type", "text/plain");
     response.setBody(body);
 
     return response;
@@ -92,7 +92,7 @@ Response MultipartUploadStrategy::buildSummaryResponse(size_t partCount, size_t 
 
     response.setStatusCode(201);
     response.setReasonPhrase("Created");
-    response.addHeader("Content-Type", "text/plain");
+    response.addHeader("content-type", "text/plain");
     response.setBody(summary.str());
 
     return response;
@@ -156,7 +156,7 @@ void MultipartUploadStrategy::parseContentDisposition(const std::string& line, P
 
 void MultipartUploadStrategy::parseContentType(const std::string& line, PartHeaders& headers) const
 {
-    const std::string contentTypeKey = "Content-Type:";
+    const std::string contentTypeKey = "content-type:";
 
     size_t contentTypePos = line.find(contentTypeKey);
 
@@ -188,7 +188,7 @@ PartHeaders MultipartUploadStrategy::parseHeaderBlock(const std::string& headerB
             break;
         if (line.find("Content-Disposition:") == 0)
             parseContentDisposition(line, headers);
-        else if (line.find("Content-Type:") == 0)
+        else if (line.find("content-type:") == 0)
             parseContentType(line, headers);
     }
 
@@ -212,7 +212,7 @@ std::string MultipartUploadStrategy::trimSpaces(const std::string& value, char c
 
 std::string MultipartUploadStrategy::extractBoundary(const HttpRequest& request) const
 {
-    std::string contentType = request.headers.at("Content-Type");
+    std::string contentType = request.headers.at("content-type");
 
     size_t pos = contentType.find("boundary=");
 
@@ -345,10 +345,10 @@ bool MultipartUploadStrategy::saveUploadedFile(const std::string& target, const 
 
 // bool MultipartUploadStrategy::isMultipartUpload(const HttpRequest& request) const
 // {
-//     if (request.headers.find("Content-Type") == request.headers.end())
+//     if (request.headers.find("content-type") == request.headers.end())
 //         return false;
 
-//     std::string contentType = request.headers.at("Content-Type");
+//     std::string contentType = request.headers.at("content-type");
 
 //     return contentType.find("multipart/form-data") != std::string::npos;
 // }
@@ -387,7 +387,7 @@ bool MultipartUploadStrategy::saveUploadedFile(const std::string& target, const 
 //     {
 //         response.setStatusCode(400);
 //         response.setReasonPhrase("Bad Request");
-//         response.addHeader("Content-Type", "text/plain");
+//         response.addHeader("content-type", "text/plain");
 //         response.setBody("Not a multipart request");
 //         return response;
 //     }
@@ -397,7 +397,7 @@ bool MultipartUploadStrategy::saveUploadedFile(const std::string& target, const 
 //     {
 //         response.setStatusCode(400);
 //         response.setReasonPhrase("Bad Request");
-//         response.addHeader("Content-Type", "text/plain");
+//         response.addHeader("content-type", "text/plain");
 //         response.setBody("Boundary not found");
 //         return response;
 //     }
@@ -443,7 +443,7 @@ bool MultipartUploadStrategy::saveUploadedFile(const std::string& target, const 
 //     {
 //         response.setStatusCode(400);
 //         response.setReasonPhrase("Bad Request");
-//         response.addHeader("Content-Type", "text/plain");
+//         response.addHeader("content-type", "text/plain");
 //         response.setBody("Invalid multipart body");
 //         return response;
 //     }
@@ -453,7 +453,7 @@ bool MultipartUploadStrategy::saveUploadedFile(const std::string& target, const 
 
 //     response.setStatusCode(201);
 //     response.setReasonPhrase("Created");
-//     response.addHeader("Content-Type", "text/plain");
+//     response.addHeader("content-type", "text/plain");
 //     response.setBody(summary.str());
 
 //     return response;
@@ -506,7 +506,7 @@ bool MultipartUploadStrategy::saveUploadedFile(const std::string& target, const 
 
 // void MultipartUploadStrategy::parseContentType(const std::string& line, PartHeaders& headers) const
 // {
-//     const std::string contentTypeKey = "Content-Type:";
+//     const std::string contentTypeKey = "content-type:";
 
 //     size_t contentTypePos = line.find(contentTypeKey);
 
@@ -538,7 +538,7 @@ bool MultipartUploadStrategy::saveUploadedFile(const std::string& target, const 
 //             break;
 //         if (line.find("Content-Disposition:") == 0)
 //             parseContentDisposition(line, headers);
-//         else if (line.find("Content-Type:") == 0)
+//         else if (line.find("content-type:") == 0)
 //             parseContentType(line, headers);
 //     }
 
@@ -562,7 +562,7 @@ bool MultipartUploadStrategy::saveUploadedFile(const std::string& target, const 
 
 // std::string MultipartUploadStrategy::extractBoundary(const HttpRequest& request) const
 // {
-//     std::string contentType = request.headers.at("Content-Type");
+//     std::string contentType = request.headers.at("content-type");
 
 //     size_t pos = contentType.find("boundary=");
 
