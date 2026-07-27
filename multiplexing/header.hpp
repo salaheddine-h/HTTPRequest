@@ -24,19 +24,61 @@
 #include <cstdlib>
 #include <sys/stat.h>
 #include <sys/wait.h>
+#include <limits>
 #include <map>
 #include "Error.hpp"
+#include <sstream>
+#include "include/request/ClientRequest.hpp"
+// #include "include/request/RequestHelpers.hpp"
 #define ERROR 1
 #define SUCESS 0
 #define MAX_KB 20000
 #define MAX_MB 20
+#define MAX_HEADER_SIZE 8192
+#define MAX_RAM_BUFFER 8192
 #define MAX_BY 22000000
 
-#include "include/request/ClientRequest.hpp"
+// #include "include/request/ClientRequest.hpp"
 // #include "include/request/RequestHelpers.hpp"
 
 
 // --------------------------------------- Config File Header Part ------------------------------------- //
+
+// class ClientRequest;
+
+
+
+enum HttpStatus
+{
+        // Success
+        // HTTP_200_OK                     = 200,
+        // HTTP_201_CREATED                = 201,
+        // HTTP_204_NO_CONTENT             = 204,
+
+        // // Redirection
+        // HTTP_301_MOVED_PERMANENTLY      = 301,
+        // HTTP_302_FOUND                  = 302,
+        // HTTP_304_NOT_MODIFIED           = 304,
+
+        // Client Errors
+        HTTP_400_BAD_REQUEST            = 400,
+        HTTP_403_FORBIDDEN              = 403,
+        HTTP_404_NOT_FOUND              = 404,
+        HTTP_405_METHOD_NOT_ALLOWED     = 405,
+        HTTP_408_REQUEST_TIMEOUT        = 408,
+        HTTP_409_CONFLICT               = 409,
+        HTTP_410_GONE                   = 410,
+        HTTP_411_LENGTH_REQUIRED        = 411,
+        HTTP_413_PAYLOAD_TOO_LARGE      = 413,
+        HTTP_414_URI_TOO_LONG           = 414,
+        HTTP_415_UNSUPPORTED_MEDIA      = 415,
+
+        // Server Errors
+        HTTP_500_INTERNAL_SERVER_ERROR  = 500,
+        HTTP_502_BAD_GATEWAY            = 502,
+        HTTP_504_GATEWAY_TIMEOUT        = 504,
+        HTTP_505_HTTP_VERSION_NOT_SUPPORTED = 505
+};
 
 typedef struct Location_Config
 {
@@ -122,14 +164,13 @@ class Conf_File
 struct Client
 {
     int fd;
-    size_t search_offset;
     std::string request;
-    int port;
-    size_t content_length;
-    size_t bytes_received;
+    // size_t content_length;
+    // size_t bytes_received;
     std::string response;
-    std::string body;
-    size_t end_of_header;
+    int port;
+    // std::string body;
+    // size_t end_of_header;
     ClientRequest parsed_request;
 };
 
@@ -152,8 +193,8 @@ class Socket : public AFd
     public:
         Socket();
         ~Socket();
-        int get_listen_port();
         std::string GetClientIp();
+        int get_listen_port();
         void setup(int port, const std::string& host);
         int  acceptClient();        
 };
