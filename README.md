@@ -1,289 +1,64 @@
-# HTTP Request & Method Handling
+# HTTPRequest
+
+A non-blocking HTTP/1.1 server/engine written in C++98, using `poll()` I/O multiplexing to serve many clients in a single process.
 
 ## Overview
 
-This module is responsible for handling an **already parsed HTTP request**.
+This project implements an HTTP server from scratch (42 Webserv-style project). The networking layer is built on sockets (`socket`, `bind`, `listen`, `accept`, `recv`) with non-blocking file descriptors, and the engine drives everything through a `poll()` loop. Once a request is parsed into a structured `HttpRequest` object, it is routed to the matching location configuration and dispatched to the appropriate method handler.
 
-The networking layer (`socket`, `bind`, `listen`, `accept`, `recv`) is implemented by another part of the project.
+## Features
 
-Likewise, parsing raw HTTP bytes into a structured request object is handled by the parser module.
+- Non-blocking I/O with `poll()` multiplexing for simultaneous clients
+- HTTP methods: `GET`, `POST`, and `DELETE`
+- Static file serving with MIME type detection and directory handling
+- File uploads, including `multipart/form-data`
+- CGI execution for dynamic content
+- Configuration file parsing (`conf.conf`) with server and location blocks, including validation
+- Custom error pages and structured error responses (400, 403, 404, 405, 411, 413, 500, and more)
+- Signal handling for clean shutdown
 
-Our responsibility begins once a valid `HttpRequest` object is received.
+## Tech Stack
 
----
+- C++98
+- TCP/IP sockets
+- `poll()` for I/O multiplexing
+- CGI
+- Makefile build system
 
-# Global Flow
+## Build / Run
+
+```bash
+make
+./HTTPRequest
+```
+
+Server and location settings are defined in `conf.conf` (see also the example configuration under `multiplexing/`). Other Makefile targets: `make clean`, `make fclean`, and `make re`.
+
+## Project Structure
 
 ```text
-               Client (Browser)
-                      │
-                      ▼
-              recv(clientFd)
-                      │
-                      ▼
-               HTTP Parser
-                      │
-                      ▼
-                HttpRequest
-                      │
-                      ▼
-                  Routing
-                      │
-                      ▼
-                 MethodFactory
-                      │
-          ┌───────────┼───────────┐
-          │           │           │
-         GET         POST      DELETE
-          │           │           │
-          └───────────┼───────────┘
-                      │
-                      ▼
-                  Response
-                      │
-                      ▼
-           HTTP Response String
-                      │
-                      ▼
-              send(clientFd)
+.
+├── Makefile
+├── main.cpp          # Entry point: server setup and event loop
+├── conf.conf         # Server configuration
+├── include/          # Headers (request, routing, methods, CGI, upload)
+├── src/              # Request handling, routing and method implementations
+├── multiplexing/     # Poll-based engine, config parsing and CGI handling
+├── uploads/          # Uploaded files
+├── www/              # Web root content
+└── www2/             # Additional web root content
 ```
 
----
+## What I Learned
 
-# Module Responsibilities
+- Building a non-blocking, event-driven server with `poll()`
+- Parsing raw HTTP requests and configuration files into structured objects
+- Routing requests to location blocks and dispatching by HTTP method
+- Handling uploads, CGI, and error responses correctly and safely
 
-This module is responsible for:
+## Author
 
-- Selecting the correct HTTP method.
-- Executing GET requests.
-- Executing POST requests.
-- Executing DELETE requests.
-- Creating HTTP responses.
-- Returning the final HTTP response string.
+**Salaheddine Hali** — 1337 Coding School (42 Network)
 
-This module is **NOT** responsible for:
-
-- Socket creation
-- Receiving data
-- HTTP parsing
-- Client connection management
-
----
-
-# Input
-
-The parser provides the following object:
-
-```cpp
-class HttpRequest
-{
-public:
-    std::string method;
-    std::string path;
-    std::string version;
-
-    std::map<std::string, std::string> headers;
-
-    std::string body;
-};
-```
-
-Example:
-
-```http
-POST /upload HTTP/1.1
-Host: localhost
-Content-Type: multipart/form-data; boundary=----WebKitXYZ
-Content-Length: 512
-
-(binary body...)
-```
-
----
-
-# Project Structure
-
-```text
-src/
-
-├── http/
-│
-│   ├── request/
-│   │
-│   │   ├── HttpRequest.hpp        # Parsed HTTP request
-│   │   └── ClientRequest.hpp      # Parser implementation
-│   │
-│   ├── response/
-│   │
-│   │   ├── Response.hpp
-│   │   ├── Response.cpp
-│   │   └── StatusCode.hpp
-│   │
-│   └── methods/
-│       │
-│       ├── AMethod.hpp
-│       ├── AMethod.cpp
-│       │
-│       ├── GET.hpp
-│       ├── GET.cpp
-│       │
-│       ├── POST.hpp
-│       ├── POST.cpp
-│       │
-│       ├── DeleteMethod.hpp
-│       ├── DeleteMethod.cpp
-│       │
-│       ├── MultipartUploadStrategy.hpp
-│       └── MultipartUploadStrategy.cpp
-│
-├── routing/
-│   ├── Routing.hpp
-│   └── Routing.cpp
-│
-├── cgi/
-│
-└── socket/
-```
-
----
-
-# Core Components
-
-## HttpRequest
-
-Represents a complete HTTP request after parsing.
-
-Contains:
-
-- HTTP method
-- Request path
-- HTTP version
-- Request headers
-- Request body
-
----
-
-## Response
-
-Represents the HTTP response generated by the server.
-
-Responsibilities:
-
-- Status code
-- Reason phrase
-- Headers
-- Response body
-- Serialize the response into an HTTP message
-
-Example:
-
-```http
-HTTP/1.1 200 OK
-Content-Type: text/html
-Content-Length: 25
-
-<html>Hello World</html>
-```
-
----
-
-## AMethod
-
-Abstract base class for all HTTP methods.
-
-```cpp
-class AMethod
-{
-public:
-    virtual ~AMethod() {}
-
-    virtual Response execute(const HttpRequest& request) = 0;
-};
-```
-
-Every HTTP method inherits from this class.
-
----
-
-## GET
-
-Responsible for:
-
-- Serving files
-- Serving directories
-- Autoindex generation
-- Returning appropriate error pages
-
-Possible responses:
-
-- 200 OK
-- 403 Forbidden
-- 404 Not Found
-
----
-
-## POST
-
-Responsible for:
-
-- Saving uploaded data
-- Creating new resources
-- Handling multipart/form-data uploads
-- Delegating multipart parsing to `MultipartUploadStrategy`
-
-Possible responses:
-
-- 201 Created
-- 400 Bad Request
-- 403 Forbidden
-- 500 Internal Server Error
-
----
-
-## DELETE
-
-Responsible for deleting existing resources.
-
-Possible responses:
-
-- 204 No Content
-- 403 Forbidden
-- 404 Not Found
-
----
-
-## MultipartUploadStrategy
-
-Encapsulates multipart/form-data parsing.
-
-Responsibilities:
-
-- Detect multipart requests
-- Extract boundary
-- Locate multipart delimiters
-- Parse part headers
-- Extract uploaded file metadata
-- Extract file content
-
-This keeps the `POST` implementation focused on request handling while the multipart parsing logic remains isolated.
-
----
-
-# Design Principles
-
-The module follows the **Single Responsibility Principle (SRP)**.
-
-Each class has a single responsibility:
-
-| Class | Responsibility |
-|--------|----------------|
-| HttpRequest | Represents a parsed request |
-| Routing | Selects the appropriate route |
-| MethodFactory | Creates the correct HTTP method |
-| GET | Handles GET requests |
-| POST | Handles POST requests |
-| DELETE | Handles DELETE requests |
-| MultipartUploadStrategy | Parses multipart/form-data |
-| Response | Builds the HTTP response |
-
-This separation makes the code easier to maintain, extend, and test.
+- Portfolio: https://salaheddine-hali.pages.dev
+- LinkedIn: https://www.linkedin.com/in/salaheddine-hali
