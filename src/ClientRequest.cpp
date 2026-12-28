@@ -80,13 +80,13 @@ size_t  ClientRequest::getServerMaxBodySize(Client& client)
     return (founded);
 }
 
-Conf_File::Servers& ClientRequest::getServer(Client& client)
+Server_block& ClientRequest::getServer(Client& client)
 {
     size_t i = 0;
-    for (i = 0; Conf_File::Servers.size(); i++)
+    for (i = 0; i < Conf_File::Servers.size(); i++)
     {
         if (Conf_File::Servers[i].listen_port == client.port)
-            return (Conft_file::Servers[i]);
+            return (Conf_File::Servers[i]);
     }
     return Conf_File::Servers[0];
 }
@@ -393,7 +393,7 @@ void ClientRequest::parse(Client& client)
 }
 
 
-void	ClientRequest::HandleTransferEncoding(Client& client)
+void	ClientRequest::HandleTransferEncoding(Client&)
 {
 
 }
@@ -437,7 +437,7 @@ void    ClientRequest::BodyRequest(Client& client)
         {
             //timeout part
             size_t remaining = getContentLength() - BodySize;
-            size_t bytesToTake = (bytesRead > remaining) ? remaining : bytesRead;
+            size_t bytesToTake = (bytesRead > static_cast<ssize_t>(remaining)) ? remaining : static_cast<size_t>(bytesRead);
             BodySize += bytesToTake;
             if (getContentLength() <= MAX_RAM_BUFFER)
                 body.append(buffer, bytesToTake);
