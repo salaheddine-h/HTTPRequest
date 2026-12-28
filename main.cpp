@@ -7,6 +7,8 @@
 
 #include <iostream>
 
+std::vector<Server_block> Conf_File::Servers;std::vector<std::string> Conf_File::tokens;
+
 // void    runTest(const HttpRequest& request)
 // {
 //     Server_block server;
