@@ -19,7 +19,9 @@ SRCS = \
 	$(SRC_DIR)/ClientRequest.cpp \
 	$(SRC_DIR)/Dispatcher.cpp \
 	$(SRC_DIR)/BuffersStrategy.cpp \
-	$(SRC_DIR)/helperAutoIndex.cpp
+	$(SRC_DIR)/helperAutoIndex.cpp \ 
+		multiplexing/src/request/RequestHelpers.cpp
+		
 
 OBJS = $(SRCS:.cpp=.o)
 
