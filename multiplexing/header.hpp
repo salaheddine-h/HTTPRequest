@@ -28,7 +28,7 @@
 #include <map>
 #include "Error.hpp"
 #include <sstream>
-#include "include/request/ClientRequest.hpp"
+#include "../include/ClientRequest.hpp"
 // #include "include/request/RequestHelpers.hpp"
 #define ERROR 1
 #define SUCESS 0
@@ -38,7 +38,7 @@
 #define MAX_RAM_BUFFER 8192
 #define MAX_BY 22000000
 
-// #include "include/request/ClientRequest.hpp"
+// #include "../include/ClientRequest.hpp"
 // #include "include/request/RequestHelpers.hpp"
 
 
