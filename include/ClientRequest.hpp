@@ -8,6 +8,7 @@
 // #include "RequestHelpers.hpp"
 
 struct Client;
+class Server_block;
 
 class ClientRequest
 {
@@ -35,7 +36,7 @@ class ClientRequest
     	std::string									RemoveFirstLastSpaces(std::string& line);
 		bool										CheckTransferEncoding(void);
 		bool										CheckContentLength(void);
-		Conf_File::Servers&							getServer(Client& client);
+		Server_block&							getServer(Client& client);
 		
 		void										BodyRequest(Client& client);
 		void										HandleTransferEncoding(Client& client);
